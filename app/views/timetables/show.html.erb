@@ -1,0 +1,61 @@
+<% provide(:title, "My Timetable") %>
+<h1 class="mb-4">My Weekly Timetable</h1>
+
+<% if @courses.empty? %>
+  <div class="alert alert-info">
+    You haven't selected any courses yet. <%= link_to "Browse courses", courses_path, class: "alert-link" %> to get started.
+  </div>
+<% else %>
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-bordered timetable-grid mb-0">
+          <thead>
+            <tr class="table-light">
+              <th style="width: 80px;">Period</th>
+              <th>Monday</th>
+              <th>Tuesday</th>
+              <th>Wednesday</th>
+              <th>Thursday</th>
+              <th>Friday</th>
+              <th>Saturday</th>
+              <th>Sunday</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% (1..12).each do |period| %>
+              <tr>
+                <td class="text-center fw-bold table-light"><%= period %></td>
+                <% %w[monday tuesday wednesday thursday friday saturday sunday].each do |day| %>
+                  <td class="timetable-cell">
+                    <% if @timetable.dig(day, period) %>
+                      <% course = @timetable[day][period] %>
+                      <div class="course-block p-2 bg-primary bg-opacity-10 border border-primary rounded">
+                        <div class="fw-bold small"><%= link_to course.name, course, class: "text-decoration-none" %></div>
+                        <div class="text-muted" style="font-size: 0.75rem;"><%= course.class_room %></div>
+                        <div class="text-muted" style="font-size: 0.75rem;"><%= course.teacher&.name %></div>
+                      </div>
+                    <% end %>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .timetable-grid td {
+      min-height: 60px;
+      vertical-align: top;
+    }
+    .timetable-cell {
+      padding: 0.25rem;
+    }
+    .course-block {
+      min-height: 50px;
+    }
+  </style>
+<% end %>

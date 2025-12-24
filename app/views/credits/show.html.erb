@@ -1,0 +1,80 @@
+<% provide(:title, "My Credits") %>
+<h1 class="mb-4">Credit Summary</h1>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="card-title text-muted">Public Elective</h5>
+        <p class="display-4 mb-0"><%= @credits[:public_elective] %></p>
+        <p class="text-muted small">Credits</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="card-title text-muted">Professional Degree</h5>
+        <p class="display-4 mb-0"><%= @credits[:professional_degree] %></p>
+        <p class="text-muted small">Credits</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center border-primary">
+      <div class="card-body">
+        <h5 class="card-title text-primary">Total Credits</h5>
+        <p class="display-4 mb-0 text-primary"><%= @credits[:total] %></p>
+        <p class="text-muted small">Credits</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if @courses.any? %>
+  <div class="card mt-4">
+    <div class="card-header">
+      <h5 class="mb-0">Course Details</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Course Name</th>
+              <th>Course Code</th>
+              <th>Course Type</th>
+              <th>Credit</th>
+              <th>Teacher</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @courses.group_by(&:course_type).each do |type, courses_in_type| %>
+              <tr class="table-light">
+                <td colspan="5" class="fw-bold">
+                  <%= type || "Other" %>
+                  <span class="badge bg-secondary float-end">
+                    <%= courses_in_type.sum { |c| c.credit.to_f } %> credits
+                  </span>
+                </td>
+              </tr>
+              <% courses_in_type.each do |course| %>
+                <tr>
+                  <td><%= link_to course.name, course %></td>
+                  <td><%= course.course_code %></td>
+                  <td><%= course.course_type %></td>
+                  <td><%= course.credit %></td>
+                  <td><%= course.teacher&.name || "TBD" %></td>
+                </tr>
+              <% end %>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<% else %>
+  <div class="alert alert-info mt-4">
+    You haven't selected any courses yet. <%= link_to "Browse courses", courses_path, class: "alert-link" %> to start building your schedule.
+  </div>
+<% end %>

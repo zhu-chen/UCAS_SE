@@ -1,5 +1,7 @@
 # Course Selection System - AI Instructions
 
+> **IMPORTANT**: Before starting any task, read `PROJECT_STATUS.md` to understand the current project state, completed work, and environment configuration.
+
 ## Project Overview
 This is a Ruby on Rails application for an Online Course Selection System.
 - **Stack**: Ruby on Rails, PostgreSQL.

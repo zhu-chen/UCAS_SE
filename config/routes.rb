@@ -1,5 +1,22 @@
 Rails.application.routes.draw do
-  get "sessions/new"
+  root "sessions#new"
+
+  get    "/login",   to: "sessions#new"
+  post   "/login",   to: "sessions#create"
+  delete "/logout",  to: "sessions#destroy"
+
+  resources :courses do
+    member do
+      post :select
+      delete :drop
+    end
+  end
+
+  get "/timetable", to: "timetables#show"
+  get "/credits", to: "credits#show"
+
+  resources :users
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

@@ -2,7 +2,7 @@
 
 one:
   name: MyString
-  course_code: MyString
+  course_code: MyString1
   course_type: MyString
   teaching_type: MyString
   exam_type: MyString
@@ -17,7 +17,7 @@ one:
 
 two:
   name: MyString
-  course_code: MyString
+  course_code: MyString2
   course_type: MyString
   teaching_type: MyString
   exam_type: MyString

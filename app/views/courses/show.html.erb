@@ -1,0 +1,51 @@
+<% provide(:title, @course.name) %>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h1 class="mb-0"><%= @course.name %></h1>
+    <p class="text-muted mb-0"><%= @course.course_code %></p>
+  </div>
+  <div class="d-flex gap-2">
+    <% if current_user.student? %>
+      <% if current_user.selected_courses.exists?(@course.id) %>
+        <%= button_to "Drop", drop_course_path(@course), method: :delete, class: "btn btn-outline-danger" %>
+      <% elsif @course.full? %>
+        <span class="badge bg-secondary align-self-center">Full</span>
+      <% else %>
+        <%= button_to "Select", select_course_path(@course), method: :post, class: "btn btn-success" %>
+      <% end %>
+    <% end %>
+
+    <% if current_user.admin? || (current_user.teacher? && @course.teacher == current_user) %>
+      <%= link_to "Edit", edit_course_path(@course), class: "btn btn-outline-primary" %>
+      <%= link_to "Delete", course_path(@course), data: { "turbo-method": :delete, confirm: "Are you sure?" }, class: "btn btn-outline-danger" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="row gy-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">Course Info</div>
+      <div class="card-body">
+        <p><strong>Type:</strong> <%= @course.course_type %></p>
+        <p><strong>Credit:</strong> <%= @course.credit %></p>
+        <p><strong>Teaching Type:</strong> <%= @course.teaching_type %></p>
+        <p><strong>Exam Type:</strong> <%= @course.exam_type %></p>
+        <p><strong>Classroom:</strong> <%= @course.class_room %></p>
+        <p><strong>Teacher:</strong> <%= @course.teacher&.name || "TBD" %></p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">Schedule & Capacity</div>
+      <div class="card-body">
+        <p><strong>Course Time:</strong> <%= @course.course_time %></p>
+        <p><strong>Course Week:</strong> <%= @course.course_week %></p>
+        <p><strong>Capacity:</strong> <%= @course.limit_num || "Unlimited" %></p>
+        <p><strong>Enrolled:</strong> <%= @course.student_num %></p>
+        <p><strong>Status:</strong> <%= @course.full? ? "Full" : "Open" %></p>
+      </div>
+    </div>
+  </div>
+</div>
