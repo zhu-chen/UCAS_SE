@@ -1,0 +1,547 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage{ctex}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% 代码样式设置
+\lstset{
+    language=Ruby,
+    basicstyle=\ttfamily\tiny,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{red},
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    tabsize=2
+}
+
+\title{软件工程课程中期报告}
+\subtitle{基于Ruby on Rails的Web应用开发（课程选课系统）}
+\author{朱辰}
+\institute{中国科学院大学}
+\date{2025年12月26日}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\begin{frame}
+\frametitle{目录}
+\tableofcontents
+\end{frame}
+
+\section{技术路线与架构}
+
+\begin{frame}
+\frametitle{技术栈选型}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{后端技术}
+\begin{itemize}
+    \item Ruby 3.4.8
+    \item Rails 8.1.1
+    \item PostgreSQL 数据库
+    \item Puma Web服务器
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{前端技术}
+\begin{itemize}
+    \item Bootstrap 5 (via CDN)
+    \item Turbo Rails (Hotwire)
+    \item Stimulus.js
+    \item Importmap
+\end{itemize}
+\end{columns}
+
+\vspace{0.5cm}
+\textbf{开发工具}
+\begin{itemize}
+    \item Minitest 测试框架
+    \item Docker 容器化部署
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{系统架构设计}
+\begin{center}
+\end{center}
+
+\textbf{核心设计模式：}
+\begin{itemize}
+    \item MVC (Model-View-Controller) 分层架构
+    \item RESTful API 设计
+    \item Session-based 身份认证
+    \item Active Record ORM 数据访问
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{数据库设计}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{核心数据表}
+\begin{itemize}
+    \item \texttt{users} - 用户表
+    \begin{itemize}
+        \item 学生、教师、管理员
+        \item 加密密码存储
+    \end{itemize}
+    \item \texttt{courses} - 课程表
+    \begin{itemize}
+        \item 课程信息
+        \item 容量限制
+        \item 时间安排
+    \end{itemize}
+    \item \texttt{grades} - 选课关系表
+    \begin{itemize}
+        \item 多对多关联
+        \item 选课记录
+    \end{itemize}
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{关键关联关系}
+\begin{itemize}
+    \item User has\_many Grades
+    \item User has\_many Courses (through Grades)
+    \item Course has\_many Grades
+    \item Course belongs\_to Teacher (User)
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{数据库配置}
+\begin{itemize}
+    \item 用户: \texttt{coding}
+    \item 开发库: \texttt{course\_selection\_system\_development}
+    \item 测试库: \texttt{course\_selection\_system\_test}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\section{已实现的功能与模块}
+
+\begin{frame}
+\frametitle{功能模块概览}
+\begin{block}{已完成模块（✅）}
+\begin{enumerate}
+    \item 用户认证与授权系统
+    \item 课程管理系统（CRUD）
+    \item 学生选课功能
+    \item 课表展示系统
+    \item 学分统计功能
+    \item 冲突检测机制
+\end{enumerate}
+\end{block}
+
+\begin{alertblock}{进行中模块（��）}
+\begin{itemize}
+    \item 教师管理界面
+    \item 管理员用户管理
+    \item 测试套件完善
+\end{itemize}
+\end{alertblock}
+\end{frame}
+
+\subsection{用户认证与授权}
+
+\begin{frame}[fragile]
+\frametitle{Session管理 - 核心代码}
+\begin{lstlisting}[caption=SessionsHelper (app/helpers/sessions\_helper.rb)]
+module SessionsHelper
+  # 登录用户
+  def log_in(user)
+    session[:user_id] = user.id
+  end
+
+  # 获取当前用户
+  def current_user
+    if session[:user_id]
+      @current_user ||= User.find_by(id: session[:user_id])
+    end
+  end
+
+  # 判断是否已登录
+  def logged_in?
+    !current_user.nil?
+  end
+
+  # 登出
+  def log_out
+    session.delete(:user_id)
+    @current_user = nil
+  end
+end
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{用户模型 - 密码加密}
+\begin{lstlisting}[caption=User Model (app/models/user.rb - 部分)]
+class User < ApplicationRecord
+  has_many :grades, dependent: :destroy
+  has_many :selected_courses, through: :grades, source: :course
+  has_many :taught_courses, class_name: "Course", 
+           foreign_key: "teacher_id", dependent: :nullify
+
+  before_save { self.email = email.downcase }
+  
+  validates :name, presence: true, length: { maximum: 50 }
+  VALID_EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d\-.]+\.[a-z]+\z/i
+  validates :email, presence: true, 
+                    format: { with: VALID_EMAIL_REGEX },
+                    uniqueness: { case_sensitive: false }
+
+  has_secure_password  # BCrypt加密
+  validates :password, presence: true, 
+                       length: { minimum: 6 }, 
+                       allow_nil: true
+
+  def student?
+    !admin && !teacher
+  end
+end
+\end{lstlisting}
+\end{frame}
+
+\subsection{课程管理与选课}
+
+\begin{frame}[fragile]
+\frametitle{课程模型 - 容量与冲突检测}
+\begin{lstlisting}[caption=Course Model (app/models/course.rb - 核心方法)]
+class Course < ApplicationRecord
+  validates :course_code, presence: true, 
+                          uniqueness: true
+  validates :limit_num, numericality: { greater_than: 0 }
+
+  # 是否已满
+  def full?
+    limit_num.present? && student_num.to_i >= limit_num
+  end
+
+  # 时间冲突检测
+  def conflicts_with?(other_course)
+    return false if course_time.blank? || 
+                    other_course.course_time.blank?
+    
+    slots = parse_time_slots(course_time)
+    other_slots = parse_time_slots(other_course.course_time)
+    
+    slots.any? do |slot|
+      other_slots.any? do |other_slot|
+        slot[:day] == other_slot[:day] && 
+        ranges_overlap?(slot[:period_range], 
+                       other_slot[:period_range])
+      end
+    end
+  end
+end
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{选课控制器 - 选课逻辑}
+\begin{lstlisting}[caption=CoursesController\#select (部分)]
+def select
+  # 检查是否已选
+  if current_user.selected_courses.exists?(@course.id)
+    flash[:info] = "You have already selected this course."
+    return redirect_to courses_path
+  end
+
+  # 检查容量
+  if @course.full?
+    flash[:danger] = "Course has reached its capacity."
+    return redirect_to courses_path
+  end
+
+  # 检查时间冲突
+  conflict_course = conflicting_course(@course)
+  if conflict_course
+    flash[:warning] = "Time conflict with #{conflict_course.name}"
+    return redirect_to courses_path
+  end
+
+  # 创建选课记录
+  grade = current_user.grades.build(course: @course)
+  if grade.save
+    flash[:success] = "Course selected successfully."
+  else
+    flash[:danger] = "Failed to select course."
+  end
+  redirect_to courses_path
+end
+\end{lstlisting}
+\end{frame}
+
+\subsection{学分统计与课表}
+
+\begin{frame}[fragile]
+\frametitle{学分计算 - User模型方法}
+\begin{lstlisting}[caption=User\#calculate\_credits]
+def calculate_credits
+  courses = selected_courses.to_a
+  credits = {
+    public_elective: 0.0,
+    professional_degree: 0.0,
+    total: 0.0
+  }
+
+  courses.each do |course|
+    credit_value = course.credit.to_f
+    case course.course_type&.downcase
+    when /公共选修|public.*elective/i
+      credits[:public_elective] += credit_value
+    when /专业学位|professional.*degree/i
+      credits[:professional_degree] += credit_value
+    end
+    credits[:total] += credit_value
+  end
+
+  credits
+end
+\end{lstlisting}
+
+\textbf{功能特点：}支持多种课程类型分类统计，正则匹配中英文课程类型
+\end{frame}
+
+\begin{frame}
+\frametitle{课表系统实现}
+\begin{columns}
+\column{0.6\textwidth}
+\textbf{技术实现}
+\begin{itemize}
+    \item \texttt{TimetablesController} 解析时间信息
+    \item 12节课 × 7天 网格布局
+    \item 显示课程名称、教室、教师
+    \item 仅学生可访问
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{路由配置}
+\begin{itemize}
+    \item GET \texttt{/timetable} → \texttt{timetables\#show}
+    \item 导航栏快捷入口
+\end{itemize}
+
+\column{0.4\textwidth}
+\textbf{界面特点}
+\begin{itemize}
+    \item 响应式布局
+    \item Bootstrap表格
+    \item 课程信息详细
+    \item 可视化展示
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{alertblock}{后续优化}
+\begin{itemize}
+    \item PDF导出
+    \item 图片保存
+\end{itemize}
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\subsection{数据初始化}
+
+\begin{frame}[fragile]
+\frametitle{种子数据 - db/seeds.rb}
+\begin{lstlisting}[caption=Seeds数据概览]
+# 创建用户
+admin = User.create!(
+  name: "Admin User", email: "admin@example.com",
+  password: "password", admin: true, ...
+)
+
+3.times do |i|
+  User.create!(
+    name: "Teacher #{i+1}", 
+    email: "teacher#{i+1}@example.com",
+    password: "password", teacher: true, ...
+  )
+end
+
+5.times do |i|
+  User.create!(
+    name: "Student #{i+1}",
+    email: "student#{i+1}@example.com",
+    password: "password", ...
+  )
+end
+
+# 创建10门课程（不同类型和时间）
+# 初始选课记录（用于测试冲突检测）
+\end{lstlisting}
+
+\textbf{包含内容：}1管理员 + 3教师 + 5学生 + 10门课程 + 初始选课
+\end{frame}
+
+\section{下一步计划}
+
+\begin{frame}
+\frametitle{近期目标（优先级：高）}
+\begin{enumerate}
+    \item \textbf{教师管理界面}
+    \begin{itemize}
+        \item 查看所授课程的选课学生名单
+        \item 学生花名册页面
+        \item 成绩录入功能（可选）
+        \item 预计完成时间：1周
+    \end{itemize}
+    
+    \item \textbf{管理员用户管理}
+    \begin{itemize}
+        \item 用户CRUD界面（学生/教师）
+        \item 批量操作功能
+        \item 角色分配管理
+        \item 预计完成时间：1周
+    \end{itemize}
+    
+    \item \textbf{管理员课程管理增强}
+    \begin{itemize}
+        \item 课程批量操作
+        \item 课程开放/关闭控制
+        \item 预计完成时间：3-5天
+    \end{itemize}
+\end{enumerate}
+\end{frame}
+
+\begin{frame}
+\frametitle{中期目标（功能完善）}
+
+\begin{block}{UI/UX优化}
+\begin{itemize}
+    \item 课程时间格式验证与用户引导
+    \item 容量与冲突的可视化指示器
+    \item 用户体验流程优化
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{长期规划（高级功能）}
+\begin{enumerate}
+    \item \textbf{导出功能}
+    \begin{itemize}
+        \item 课表PDF/图片导出
+        \item 选课记录Excel导出
+        \item 成绩单生成
+    \end{itemize}
+    
+    \item \textbf{风味内容}
+    \begin{itemize}
+        \item UCAS元素融入
+        \item 一些国科大特色
+    \end{itemize}
+
+    \item \textbf{数据分析}
+    \begin{itemize}
+        \item 课程热度统计
+        \item 选课趋势分析
+        \item 教学质量评估
+    \end{itemize}
+\end{enumerate}
+\end{frame}
+
+\begin{frame}
+\frametitle{技术债务}
+\begin{block}{已知问题}
+\begin{itemize}
+    \item Minitest 6 与 Rails 8.1 兼容性问题
+    \item 测试基本没有
+    \item 文档需要更新
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{项目时间线}
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{阶段} & \textbf{主要任务} & \textbf{预计时间} \\
+\hline
+1 & 教师/管理员界面开发 & 已完成60\% \\
+\hline
+2 & 测试完善与质量保障 & 进行中 \\
+\hline
+3 & UI/UX优化 & 计划中 \\
+\hline
+4 & 高级功能开发 & 计划中 \\
+\hline
+5 & 部署与文档 & 计划中 \\
+\hline
+6 & 测试与交付 & 计划中 \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+\textbf{当前进度：}约45\%（核心功能已实现，管理界面开发中）
+\end{frame}
+
+\begin{frame}
+\frametitle{团队协作与工具}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{版本控制}
+\begin{itemize}
+    \item Git 分支管理
+    \item 代码审查流程
+    \item Commit规范
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{项目管理}
+\begin{itemize}
+    \item PROJECT\_STATUS.md跟踪
+    \item 任务优先级管理
+    \item 里程碑设定
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{开发规范}
+\begin{itemize}
+    \item MVC分层架构
+    \item RESTful设计原则
+    \item 代码注释规范
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{总结}
+\begin{block}{项目亮点}
+\begin{itemize}
+    \item ✅ 完整的用户认证与授权系统
+    \item ✅ 智能的课程时间冲突检测
+    \item ✅ 灵活的学分统计与分类
+    \item ✅ 直观的课表可视化展示
+    \item ✅ 完善的数据验证与错误处理
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{面临挑战}
+\begin{itemize}
+    \item 测试框架兼容性问题需要解决
+    \item 管理员与教师功能尚需完善
+    \item 用户体验仍有优化空间
+\end{itemize}
+\end{alertblock}
+
+\begin{center}
+\Large{\textbf{感谢聆听！欢迎提问与建议}}
+\end{center}
+\end{frame}
+
+\end{document}

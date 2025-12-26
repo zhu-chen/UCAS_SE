@@ -1,0 +1,7 @@
+\beamer@sectionintoc {1}{技术路线与架构}{3}{0}{1}
+\beamer@sectionintoc {2}{已实现的功能与模块}{6}{0}{2}
+\beamer@subsectionintoc {2}{1}{用户认证与授权}{7}{0}{2}
+\beamer@subsectionintoc {2}{2}{课程管理与选课}{9}{0}{2}
+\beamer@subsectionintoc {2}{3}{学分统计与课表}{11}{0}{2}
+\beamer@subsectionintoc {2}{4}{数据初始化}{13}{0}{2}
+\beamer@sectionintoc {3}{下一步计划}{14}{0}{3}
