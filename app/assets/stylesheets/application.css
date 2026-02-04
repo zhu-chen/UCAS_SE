@@ -185,13 +185,13 @@ body:has(.login-page) .container {
   max-width: 100%;
 }
 
-body:has(.login-page) .container .alert {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 1000;
-  max-width: 400px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+.alert-error{
+	text-align: center;
+	color:red;
+	position:relative;
+	left: 0px;
+	border:1px solid #e0c3c3;
+	background:#efe3e3;
 }
 
 /* Additional Styles for Consistency */

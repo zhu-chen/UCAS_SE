@@ -9,11 +9,15 @@
     <div class="login-card">
       <div class="text-center mb-4">
         <h1 class="login-title">UCAS 选课系统</h1>
+        <div style="margin-top:10px; color:#8B0000;"> <span>本平台为互联网非密平台，严禁处理、传输国家秘密。</span>  </div>
         <p class="text-muted">Sign in to your account</p>
       </div>
 
       <%= form_with(url: login_path, scope: :session, local: true) do |f| %>
-        <div style="margin-top:10px; color:#8B0000;"> <span>本平台为互联网非密平台，严禁处理、传输国家秘密。</span>  </div>
+        
+        <% if flash.now[:error].present? %>
+          <div class="alert-error"><%= flash.now[:error] %></div>
+        <% end %>
         <div class="mb-3">
           <%= f.label :email, class: "form-label" %>
           <%= f.email_field :email, class: "form-control form-control-lg", placeholder: "Enter your email" %>
