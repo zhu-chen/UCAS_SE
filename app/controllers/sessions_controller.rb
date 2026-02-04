@@ -1,5 +1,9 @@
 class SessionsController < ApplicationController
   def new
+    # Randomly select a background image from d-1.jpg to d-6.jpg
+    background_numbers = (1..6).to_a
+    random_index = background_numbers.sample
+    @background_image = "background/d-#{random_index}.jpg"
   end
 
   def create

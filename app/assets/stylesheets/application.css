@@ -8,3 +8,259 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+/* Color Theme - UCAS Peacock Blue */
+:root {
+  --primary-color: #0B4C8E;
+  --primary-dark: #0a3d6e;
+  --primary-light: #1a6bbf;
+}
+
+/* Global Styles */
+.btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+.btn-outline-primary {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
+}
+
+.navbar-dark {
+  background-color: var(--primary-color) !important;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-brand img {
+  height: 40px;
+  margin-right: 10px;
+}
+
+a {
+  color: var(--primary-color);
+}
+
+a:hover {
+  color: var(--primary-dark);
+}
+
+.card-header {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.badge-primary {
+  background-color: var(--primary-color);
+}
+
+/* Login Page Styles */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: url("background.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  position: relative;
+}
+
+/* Add subtle overlay for better text visibility on white background */
+.login-page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(240, 240, 240, 0.8) 100%);
+  z-index: 1;
+}
+
+.login-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 450px;
+  padding: 20px;
+}
+
+.login-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.login-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #212529;
+  margin-bottom: 8px;
+}
+
+.login-card .form-label {
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 8px;
+}
+
+.login-card .form-control {
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  padding: 12px 16px;
+  transition: all 0.3s ease;
+  color: #212529;
+  background-color: #fff;
+}
+
+.login-card .form-control:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 0.2rem rgba(11, 76, 142, 0.15);
+  background-color: #fff;
+}
+
+.login-card .form-control::placeholder {
+  color: #adb5bd;
+}
+
+.login-card .btn-primary {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+}
+
+.login-card .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(11, 76, 142, 0.4);
+}
+
+.login-card .text-muted {
+  color: #6c757d !important;
+}
+
+.login-card a.text-primary {
+  color: var(--primary-color) !important;
+  text-decoration: none;
+}
+
+.login-card a.text-primary:hover {
+  text-decoration: underline;
+  color: var(--primary-dark) !important;
+}
+
+/* Hide navbar on login page for cleaner look */
+body:has(.login-page) header.navbar {
+  display: none;
+}
+
+body:has(.login-page) .container {
+  padding: 0;
+  max-width: 100%;
+}
+
+body:has(.login-page) .container .alert {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  max-width: 400px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Additional Styles for Consistency */
+.list-group-item-action.active {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: white;
+}
+
+.list-group-item-action:hover {
+  background-color: rgba(11, 76, 142, 0.05);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #212529;
+}
+
+.alert-info {
+  background-color: rgba(11, 76, 142, 0.1);
+  border-color: var(--primary-color);
+  color: #0B4C8E;
+}
+
+.alert-info .alert-link {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+/* Language Switcher Styles */
+.dropdown-menu {
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+}
+
+.dropdown-menu .dropdown-item {
+  color: #212529;
+  padding: 0.5rem 1rem;
+  transition: all 0.2s ease;
+}
+
+.dropdown-menu .dropdown-item:hover {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.dropdown-toggle::after {
+  content: " ▼";
+  font-size: 0.75rem;
+}
+
+/* Language button styling */
+.navbar .nav-item button {
+  background: none;
+  border: none;
+  color: white;
+  text-decoration: none;
+  padding: 0.5rem 0;
+}
+
+.navbar .nav-item button:hover {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.navbar-nav .dropdown-menu .dropdown-item {
+  color: var(--primary-color);
+}
+
+.navbar-nav .dropdown-menu .dropdown-item:hover {
+  background-color: var(--primary-color);
+  color: white;
+}
+

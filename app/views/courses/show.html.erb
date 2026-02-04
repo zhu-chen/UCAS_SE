@@ -8,6 +8,8 @@
     <% if current_user.student? %>
       <% if current_user.selected_courses.exists?(@course.id) %>
         <%= button_to "Drop", drop_course_path(@course), method: :delete, class: "btn btn-outline-danger" %>
+      <% elsif !@course.open? %>
+        <span class="badge bg-secondary align-self-center">Closed</span>
       <% elsif @course.full? %>
         <span class="badge bg-secondary align-self-center">Full</span>
       <% else %>
@@ -16,6 +18,8 @@
     <% end %>
 
     <% if current_user.admin? || (current_user.teacher? && @course.teacher == current_user) %>
+      <%= link_to "Roster", roster_course_path(@course), class: "btn btn-outline-secondary" %>
+      <%= button_to(@course.open? ? "Close" : "Open", toggle_open_course_path(@course), method: :patch, class: "btn btn-outline-secondary") %>
       <%= link_to "Edit", edit_course_path(@course), class: "btn btn-outline-primary" %>
       <%= link_to "Delete", course_path(@course), data: { "turbo-method": :delete, confirm: "Are you sure?" }, class: "btn btn-outline-danger" %>
     <% end %>
@@ -44,7 +48,15 @@
         <p><strong>Course Week:</strong> <%= @course.course_week %></p>
         <p><strong>Capacity:</strong> <%= @course.limit_num || "Unlimited" %></p>
         <p><strong>Enrolled:</strong> <%= @course.student_num %></p>
-        <p><strong>Status:</strong> <%= @course.full? ? "Full" : "Open" %></p>
+        <p><strong>Status:</strong>
+          <% if !@course.open? %>
+            Closed
+          <% elsif @course.full? %>
+            Full
+          <% else %>
+            Open
+          <% end %>
+        </p>
       </div>
     </div>
   </div>

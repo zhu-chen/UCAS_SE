@@ -1,24 +1,21 @@
-<% provide(:title, "Courses") %>
+<% provide(:title, t("courses")) %>
 <div class="d-flex align-items-center justify-content-between mb-3">
-  <h1 class="mb-0">Courses</h1>
-  <% if current_user.admin? || current_user.teacher? %>
-    <%= link_to "New Course", new_course_path, class: "btn btn-primary" %>
-  <% end %>
+  <h1 class="mb-0"><%= t("available_courses") %></h1>
 </div>
 
 <div class="card mb-4">
   <div class="card-body">
     <%= form_with url: courses_path, method: :get, local: true, class: "row g-3" do |f| %>
       <div class="col-md-6">
-        <%= f.label :q, "Search by name", class: "form-label" %>
+        <%= f.label :q, t("search_by_name"), class: "form-label" %>
         <%= f.text_field :q, value: @query, class: "form-control", placeholder: "e.g. Algorithms" %>
       </div>
       <div class="col-md-4">
-        <%= f.label :course_type, "Filter by type", class: "form-label" %>
-        <%= f.select :course_type, options_for_select(["All"] + @course_types, @course_type.presence || "All"), {}, class: "form-select" %>
+        <%= f.label :course_type, t("filter_by_type"), class: "form-label" %>
+        <%= f.select :course_type, options_for_select([t("all")] + @course_types, @course_type.presence || t("all")), {}, class: "form-select" %>
       </div>
       <div class="col-md-2 d-flex align-items-end">
-        <%= f.submit "Apply", class: "btn btn-outline-secondary w-100" %>
+        <%= f.submit t("apply"), class: "btn btn-primary w-100" %>
       </div>
     <% end %>
   </div>
@@ -27,17 +24,17 @@
 <div class="row">
   <div class="col-lg-6 mb-4">
     <div class="card h-100">
-      <div class="card-header">Selected Courses</div>
+      <div class="card-header"><%= t("selected_courses") %></div>
       <div class="card-body p-0">
         <% if @selected_courses.any? %>
           <div class="table-responsive">
             <table class="table table-hover mb-0">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Time</th>
-                  <th>Week</th>
-                  <th>Credit</th>
+                  <th><%= t("name") %></th>
+                  <th><%= t("time") %></th>
+                  <th><%= t("week") %></th>
+                  <th><%= t("credit") %></th>
                   <th></th>
                 </tr>
               </thead>
@@ -49,7 +46,7 @@
                     <td><%= course.course_week %></td>
                     <td><%= course.credit %></td>
                     <td class="text-end">
-                      <%= button_to "Drop", drop_course_path(course), method: :delete, class: "btn btn-sm btn-outline-danger" %>
+                      <%= button_to t("drop"), drop_course_path(course), method: :delete, class: "btn btn-sm btn-outline-danger" %>
                     </td>
                   </tr>
                 <% end %>
@@ -57,7 +54,7 @@
             </table>
           </div>
         <% else %>
-          <p class="m-3 text-muted">No courses selected yet.</p>
+          <p class="m-3 text-muted"><%= t("no_courses_yet") %></p>
         <% end %>
       </div>
     </div>
@@ -65,16 +62,17 @@
 
   <div class="col-lg-6 mb-4">
     <div class="card h-100">
-      <div class="card-header">Available Courses</div>
+      <div class="card-header"><%= t("available_courses") %></div>
       <div class="card-body p-0">
         <% if @available_courses.any? %>
           <div class="table-responsive">
             <table class="table table-hover mb-0">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Time</th>
-                  <th>Capacity</th>
+                  <th><%= t("name") %></th>
+                  <th><%= t("time") %></th>
+                  <th><%= t("capacity") %></th>
+                  <th><%= t("status") %></th>
                   <th></th>
                 </tr>
               </thead>
@@ -84,11 +82,20 @@
                     <td><%= link_to course.name, course %><br><small class="text-muted"><%= course.course_code %></small></td>
                     <td><%= course.course_time %></td>
                     <td><%= [course.student_num, course.limit_num || "∞"].join(" / ") %></td>
-                    <td class="text-end">
-                      <% if course.full? %>
-                        <span class="badge bg-secondary">Full</span>
+                    <td>
+                      <% if course.open? %>
+                        <span class="badge bg-success"><%= t("open") %></span>
                       <% else %>
-                        <%= button_to "Select", select_course_path(course), method: :post, class: "btn btn-sm btn-success" %>
+                        <span class="badge bg-secondary"><%= t("closed") %></span>
+                      <% end %>
+                    </td>
+                    <td class="text-end">
+                      <% if !course.open? %>
+                        <span class="badge bg-secondary"><%= t("closed") %></span>
+                      <% elsif course.full? %>
+                        <span class="badge bg-secondary"><%= t("full") %></span>
+                      <% else %>
+                        <%= button_to t("select"), select_course_path(course), method: :post, class: "btn btn-sm btn-success" %>
                       <% end %>
                     </td>
                   </tr>
@@ -97,7 +104,7 @@
             </table>
           </div>
         <% else %>
-          <p class="m-3 text-muted">No courses match your filters.</p>
+          <p class="m-3 text-muted"><%= t("no_matches") %></p>
         <% end %>
       </div>
     </div>

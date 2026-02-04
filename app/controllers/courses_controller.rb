@@ -1,17 +1,23 @@
 class CoursesController < ApplicationController
   before_action :logged_in_user
-  before_action :set_course, only: %i[show edit update destroy select drop]
+  before_action :set_course, only: %i[show edit update destroy select drop roster toggle_open]
   before_action :require_student, only: %i[select drop]
   before_action :require_course_manager, only: %i[new create]
-  before_action :require_course_owner_or_admin, only: %i[edit update destroy]
+  before_action :require_course_owner_or_admin, only: %i[edit update destroy roster toggle_open]
+  before_action :admin_user, only: %i[bulk_update]
   before_action :load_teachers, only: %i[new create edit update]
 
   def index
+    if current_user.teacher? || current_user.admin?
+      redirect_to management_courses_path
+      return
+    end
+
     @query = params[:q].to_s.strip
     @course_type = params[:course_type]
     @course_type = nil if @course_type.blank? || @course_type == "All"
 
-    scoped = Course.all.order(:course_code)
+    scoped = Course.where(open: true).order(:course_code)
     scoped = scoped.where("LOWER(name) LIKE ?", "%#{@query.downcase}%") if @query.present?
     scoped = scoped.where(course_type: @course_type) if @course_type
 
@@ -23,13 +29,29 @@ class CoursesController < ApplicationController
   def show
   end
 
+  def courses_management
+    unless current_user.teacher? || current_user.admin?
+      redirect_to courses_path
+      return
+    end
+
+    if current_user.admin?
+      @managed_courses = Course.all.order(:course_code).includes(:teacher)
+    else
+      @managed_courses = current_user.taught_courses.order(:course_code).includes(:teacher)
+    end
+  end
+
   def new
     @course = Course.new
   end
 
   def create
     @course = Course.new(course_params)
-    @course.teacher ||= current_user if current_user.teacher?
+    # For non-admin teachers, always set teacher to current_user
+    if current_user.teacher? && !current_user.admin?
+      @course.teacher = current_user
+    end
 
     if @course.save
       flash[:success] = "Course created successfully."
@@ -43,7 +65,13 @@ class CoursesController < ApplicationController
   end
 
   def update
-    if @course.update(course_params)
+    # For non-admin teachers, ensure teacher cannot be changed
+    params_to_update = course_params
+    if current_user.teacher? && !current_user.admin?
+      params_to_update = params_to_update.except(:teacher_id)
+    end
+
+    if @course.update(params_to_update)
       flash[:success] = "Course updated successfully."
       redirect_to @course
     else
@@ -58,6 +86,11 @@ class CoursesController < ApplicationController
   end
 
   def select
+    unless @course.open?
+      flash[:warning] = "Course is currently closed for selection."
+      return redirect_to courses_path
+    end
+
     if current_user.selected_courses.exists?(@course.id)
       flash[:info] = "You have already selected this course."
       return redirect_to courses_path
@@ -95,6 +128,44 @@ class CoursesController < ApplicationController
     redirect_to courses_path
   end
 
+  def bulk_update
+    course_ids = Array(params[:course_ids]).map(&:to_i).uniq
+    action = params[:bulk_action].to_s
+
+    if course_ids.empty?
+      flash[:warning] = "Please select at least one course."
+      return redirect_to courses_path
+    end
+
+    courses = Course.where(id: course_ids)
+
+    case action
+    when "open"
+      courses.update_all(open: true)
+      flash[:success] = "Selected courses opened for selection."
+    when "close"
+      courses.update_all(open: false)
+      flash[:success] = "Selected courses closed for selection."
+    when "delete"
+      courses.destroy_all
+      flash[:success] = "Selected courses deleted."
+    else
+      flash[:warning] = "Invalid bulk action."
+    end
+
+    redirect_to courses_path
+  end
+
+  def roster
+    @grades = @course.grades.includes(:user).references(:user).order("users.name")
+  end
+
+  def toggle_open
+    @course.update(open: !@course.open?)
+    flash[:success] = @course.open? ? "Course opened for selection." : "Course closed for selection."
+    redirect_back(fallback_location: courses_path)
+  end
+
   private
 
     def set_course
@@ -102,7 +173,7 @@ class CoursesController < ApplicationController
     end
 
     def load_teachers
-      @teachers = User.where(teacher: true).order(:name)
+      @teachers = User.where(teacher: true).order(:name) if current_user&.admin?
     end
 
     def course_params

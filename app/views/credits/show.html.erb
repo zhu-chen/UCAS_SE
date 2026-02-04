@@ -1,31 +1,31 @@
-<% provide(:title, "My Credits") %>
-<h1 class="mb-4">Credit Summary</h1>
+<% provide(:title, t("my_credits")) %>
+<h1 class="mb-4"><%= t("credit_summary") %></h1>
 
 <div class="row g-4">
   <div class="col-md-4">
     <div class="card text-center">
       <div class="card-body">
-        <h5 class="card-title text-muted">Public Elective</h5>
+        <h5 class="card-title text-muted"><%= t("public_elective") %></h5>
         <p class="display-4 mb-0"><%= @credits[:public_elective] %></p>
-        <p class="text-muted small">Credits</p>
+        <p class="text-muted small"><%= t("credits_text") %></p>
       </div>
     </div>
   </div>
   <div class="col-md-4">
     <div class="card text-center">
       <div class="card-body">
-        <h5 class="card-title text-muted">Professional Degree</h5>
+        <h5 class="card-title text-muted"><%= t("professional_degree") %></h5>
         <p class="display-4 mb-0"><%= @credits[:professional_degree] %></p>
-        <p class="text-muted small">Credits</p>
+        <p class="text-muted small"><%= t("credits_text") %></p>
       </div>
     </div>
   </div>
   <div class="col-md-4">
-    <div class="card text-center border-primary">
+    <div class="card text-center text-white" style="background-color: #0B4C8E;">
       <div class="card-body">
-        <h5 class="card-title text-primary">Total Credits</h5>
-        <p class="display-4 mb-0 text-primary"><%= @credits[:total] %></p>
-        <p class="text-muted small">Credits</p>
+        <h5 class="card-title" style="color: rgba(255,255,255,0.8);"><%= t("total_credits") %></h5>
+        <p class="display-4 mb-0"><%= @credits[:total] %></p>
+        <p class="small" style="color: rgba(255,255,255,0.7);"><%= t("credits_text") %></p>
       </div>
     </div>
   </div>
@@ -34,18 +34,18 @@
 <% if @courses.any? %>
   <div class="card mt-4">
     <div class="card-header">
-      <h5 class="mb-0">Course Details</h5>
+      <h5 class="mb-0"><%= t("course_details") %></h5>
     </div>
     <div class="card-body p-0">
       <div class="table-responsive">
         <table class="table table-hover mb-0">
           <thead>
             <tr>
-              <th>Course Name</th>
-              <th>Course Code</th>
-              <th>Course Type</th>
-              <th>Credit</th>
-              <th>Teacher</th>
+              <th><%= t("course_name") %></th>
+              <th><%= t("course_code") %></th>
+              <th><%= t("course_type") %></th>
+              <th><%= t("credit") %></th>
+              <th><%= t("teacher") %></th>
             </tr>
           </thead>
           <tbody>
@@ -64,7 +64,7 @@
                   <td><%= course.course_code %></td>
                   <td><%= course.course_type %></td>
                   <td><%= course.credit %></td>
-                  <td><%= course.teacher&.name || "TBD" %></td>
+                  <td><%= course.teacher&.name || t("tbd") %></td>
                 </tr>
               <% end %>
             <% end %>
@@ -75,6 +75,6 @@
   </div>
 <% else %>
   <div class="alert alert-info mt-4">
-    You haven't selected any courses yet. <%= link_to "Browse courses", courses_path, class: "alert-link" %> to start building your schedule.
+    <%= t("no_courses_selected") %> <%= link_to t("browse_courses"), courses_path, class: "alert-link" %> <%= t("to_get_started") %>
   </div>
 <% end %>

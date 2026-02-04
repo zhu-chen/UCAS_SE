@@ -1,0 +1,142 @@
+<% provide(:title, "My Account") %>
+<div class="row">
+  <div class="col-md-3">
+    <div class="list-group">
+      <a href="#account-info" data-bs-toggle="list" class="list-group-item list-group-item-action active" style="border-left: 4px solid #0B4C8E;">
+        Account Information
+      </a>
+      <a href="#change-password" data-bs-toggle="list" class="list-group-item list-group-item-action">
+        Change Password
+      </a>
+      <a href="#security" data-bs-toggle="list" class="list-group-item list-group-item-action">
+        Security
+      </a>
+    </div>
+  </div>
+
+  <div class="col-md-9">
+    <div class="tab-content">
+      <!-- Account Information Tab -->
+      <div class="tab-pane fade show active" id="account-info">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Account Information</h5>
+          </div>
+          <div class="card-body">
+            <div class="row mb-3">
+              <label class="col-sm-3 col-form-label fw-bold">Name</label>
+              <div class="col-sm-9">
+                <p class="form-control-plaintext"><%= @user.name %></p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-3 col-form-label fw-bold">Email</label>
+              <div class="col-sm-9">
+                <p class="form-control-plaintext"><%= @user.email %></p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-3 col-form-label fw-bold">Student/Teacher Number</label>
+              <div class="col-sm-9">
+                <p class="form-control-plaintext"><%= @user.num %></p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-3 col-form-label fw-bold">Major</label>
+              <div class="col-sm-9">
+                <p class="form-control-plaintext"><%= @user.major %></p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-3 col-form-label fw-bold">Department</label>
+              <div class="col-sm-9">
+                <p class="form-control-plaintext"><%= @user.department %></p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-3 col-form-label fw-bold">Role</label>
+              <div class="col-sm-9">
+                <p class="form-control-plaintext">
+                  <% if @user.admin? %>
+                    <span class="badge" style="background-color: #0B4C8E;">Admin</span>
+                  <% elsif @user.teacher? %>
+                    <span class="badge" style="background-color: #0B4C8E;">Teacher</span>
+                  <% else %>
+                    <span class="badge" style="background-color: #0B4C8E;">Student</span>
+                  <% end %>
+                </p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-3 col-form-label fw-bold">Member Since</label>
+              <div class="col-sm-9">
+                <p class="form-control-plaintext"><%= @user.created_at.strftime("%B %d, %Y") %></p>
+              </div>
+            </div>
+            <div class="mt-4">
+              <%= link_to "Edit Profile", edit_user_path(@user), class: "btn btn-primary" %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Change Password Tab -->
+      <div class="tab-pane fade" id="change-password">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Change Password</h5>
+          </div>
+          <div class="card-body">
+            <%= form_with model: @user, local: true do |f| %>
+              <%= render "shared/error_messages", object: @user %>
+              <div class="mb-3">
+                <%= f.label :password, "New Password", class: "form-label" %>
+                <%= f.password_field :password, class: "form-control", placeholder: "Enter new password" %>
+                <div class="form-text">Minimum 6 characters.</div>
+              </div>
+              <div class="mb-3">
+                <%= f.label :password_confirmation, "Confirm Password", class: "form-label" %>
+                <%= f.password_field :password_confirmation, class: "form-control", placeholder: "Confirm password" %>
+              </div>
+              <div class="d-flex gap-2">
+                <%= f.submit "Update Password", class: "btn btn-primary" %>
+                <button type="reset" class="btn btn-secondary">Cancel</button>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Tab -->
+      <div class="tab-pane fade" id="security">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Security Settings</h5>
+          </div>
+          <div class="card-body">
+            <div class="alert alert-info" role="alert">
+              <strong>Login Information</strong>
+              <p class="mb-0 mt-2">Your account is secured with a password. We recommend using a strong password with a combination of letters, numbers, and symbols.</p>
+            </div>
+
+            <div class="mt-4">
+              <h6>Active Sessions</h6>
+              <p class="text-muted">You are currently logged in.</p>
+              <p>
+                <%= button_to "Log Out All Sessions", logout_path, method: :delete, class: "btn btn-outline-danger btn-sm" %>
+              </p>
+            </div>
+
+            <div class="mt-4">
+              <h6>Account Deletion</h6>
+              <p class="text-muted">Permanently delete your account and all associated data. This action cannot be undone.</p>
+              <p>
+                <%= link_to "Delete Account", @user, data: { "turbo-method": :delete, confirm: "Are you sure? This action cannot be undone." }, class: "btn btn-outline-danger btn-sm" %>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

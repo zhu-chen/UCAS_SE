@@ -1,0 +1,57 @@
+<%= form_with(model: user, local: true) do |f| %>
+  <%= render "shared/error_messages", object: user %>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <%= f.label :name, class: "form-label" %>
+      <%= f.text_field :name, class: "form-control" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :email, class: "form-label" %>
+      <%= f.email_field :email, class: "form-control" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :num, "Student/Teacher Number", class: "form-label" %>
+      <%= f.text_field :num, class: "form-control" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :major, class: "form-label" %>
+      <%= f.text_field :major, class: "form-control" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :department, class: "form-label" %>
+      <%= f.text_field :department, class: "form-control" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :password, class: "form-label" %>
+      <%= f.password_field :password, class: "form-control" %>
+      <% if user.persisted? %>
+        <div class="form-text">Leave blank to keep the current password.</div>
+      <% end %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :password_confirmation, "Confirmation", class: "form-label" %>
+      <%= f.password_field :password_confirmation, class: "form-control" %>
+    </div>
+
+    <% if current_user&.admin? %>
+      <div class="col-md-6">
+        <div class="form-check mt-4">
+          <%= f.check_box :teacher, class: "form-check-input" %>
+          <%= f.label :teacher, "Teacher role", class: "form-check-label" %>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-check mt-4">
+          <%= f.check_box :admin, class: "form-check-input" %>
+          <%= f.label :admin, "Admin role", class: "form-check-label" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="mt-4 d-flex gap-2">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", current_user&.admin? ? users_path : root_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>

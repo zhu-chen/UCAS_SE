@@ -1,9 +1,25 @@
-<% provide(:title, "My Timetable") %>
-<h1 class="mb-4">My Weekly Timetable</h1>
+<% provide(:title, t("my_timetable")) %>
+<h1 class="mb-4"><%= t("my_weekly_timetable") %></h1>
+
+<% 
+  # Define a color palette for courses
+  course_colors = [
+    '#0B4C8E',  # Peacock Blue (主色调)
+    '#1e88e5',  # Bright Blue
+    '#00897b',  # Teal
+    '#d32f2f',  # Red
+    '#f57c00',  # Orange
+    '#fbc02d',  # Amber
+    '#689f38',  # Light Green
+    '#7b1fa2',  # Purple
+    '#c2185b',  # Pink
+    '#0097a7'   # Cyan
+  ]
+%>
 
 <% if @courses.empty? %>
   <div class="alert alert-info">
-    You haven't selected any courses yet. <%= link_to "Browse courses", courses_path, class: "alert-link" %> to get started.
+    <%= t("no_courses_selected") %> <%= link_to t("browse_courses"), courses_path, class: "alert-link" %> <%= t("to_get_started") %>
   </div>
 <% else %>
   <div class="card">
@@ -12,14 +28,14 @@
         <table class="table table-bordered timetable-grid mb-0">
           <thead>
             <tr class="table-light">
-              <th style="width: 80px;">Period</th>
-              <th>Monday</th>
-              <th>Tuesday</th>
-              <th>Wednesday</th>
-              <th>Thursday</th>
-              <th>Friday</th>
-              <th>Saturday</th>
-              <th>Sunday</th>
+              <th style="width: 80px;"><%= t("period") %></th>
+              <th><%= t("monday") %></th>
+              <th><%= t("tuesday") %></th>
+              <th><%= t("wednesday") %></th>
+              <th><%= t("thursday") %></th>
+              <th><%= t("friday") %></th>
+              <th><%= t("saturday") %></th>
+              <th><%= t("sunday") %></th>
             </tr>
           </thead>
           <tbody>
@@ -30,10 +46,12 @@
                   <td class="timetable-cell">
                     <% if @timetable.dig(day, period) %>
                       <% course = @timetable[day][period] %>
-                      <div class="course-block p-2 bg-primary bg-opacity-10 border border-primary rounded">
-                        <div class="fw-bold small"><%= link_to course.name, course, class: "text-decoration-none" %></div>
-                        <div class="text-muted" style="font-size: 0.75rem;"><%= course.class_room %></div>
-                        <div class="text-muted" style="font-size: 0.75rem;"><%= course.teacher&.name %></div>
+                      <% color_index = course.id % course_colors.length %>
+                      <% color = course_colors[color_index] %>
+                      <div class="course-block p-2 text-white rounded" style="background-color: <%= color %>;">
+                        <div class="fw-bold small"><%= link_to course.name, course, class: "text-white text-decoration-none" %></div>
+                        <div style="font-size: 0.75rem;"><%= course.class_room %></div>
+                        <div style="font-size: 0.75rem;"><%= course.teacher&.name %></div>
                       </div>
                     <% end %>
                   </td>
@@ -43,6 +61,21 @@
           </tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <h5 class="mb-3"><%= t("course_color_legend") %></h5>
+    <div class="row">
+      <% @courses.each_with_index do |course, index| %>
+        <div class="col-md-6 col-lg-4 mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <% color = course_colors[course.id % course_colors.length] %>
+            <div style="width: 20px; height: 20px; background-color: <%= color %>; border-radius: 3px;"></div>
+            <span><%= course.name %></span>
+          </div>
+        </div>
+      <% end %>
     </div>
   </div>
 
@@ -56,6 +89,11 @@
     }
     .course-block {
       min-height: 50px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      transition: box-shadow 0.2s ease;
+    }
+    .course-block:hover {
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
     }
   </style>
 <% end %>

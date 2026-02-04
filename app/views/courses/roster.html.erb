@@ -1,0 +1,53 @@
+<% provide(:title, "Roster - #{@course.name}") %>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h1 class="mb-0">Roster</h1>
+    <p class="text-muted mb-0"><%= @course.name %> (<%= @course.course_code %>)</p>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to "Back to Course", course_path(@course), class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Enrolled Students</div>
+  <div class="card-body p-0">
+    <% if @grades.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Number</th>
+              <th>Email</th>
+              <th>Major</th>
+              <th>Department</th>
+              <th>Grade</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @grades.each do |grade| %>
+              <tr>
+                <td><%= grade.user.name %></td>
+                <td><%= grade.user.num %></td>
+                <td><%= grade.user.email %></td>
+                <td><%= grade.user.major %></td>
+                <td><%= grade.user.department %></td>
+                <td style="width: 140px;">
+                  <%= form_with model: [@course, grade], local: true, class: "d-flex gap-2" do |f| %>
+                    <%= f.number_field :grade, value: grade.grade, class: "form-control form-control-sm", min: 0, max: 100, step: 1 %>
+                    <%= f.submit "Save", class: "btn btn-sm btn-outline-primary" %>
+                  <% end %>
+                </td>
+                <td></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="m-3 text-muted">No students enrolled yet.</p>
+    <% end %>
+  </div>
+</div>

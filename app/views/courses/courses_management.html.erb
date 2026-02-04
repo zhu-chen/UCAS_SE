@@ -1,0 +1,76 @@
+<% provide(:title, t("course_management")) %>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="mb-0"><%= t("course_management") %></h1>
+  <% if current_user.admin? || current_user.teacher? %>
+    <%= link_to t("new_course"), new_course_path, class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <span><%= current_user.admin? ? t("all_courses") : t("my_courses") %></span>
+    <% if current_user.admin? %>
+      <div class="d-flex gap-2">
+        <span class="text-muted small"><%= t("bulk_actions_available") %></span>
+      </div>
+    <% end %>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <%= form_with url: bulk_update_courses_path, method: :patch, local: true do |f| %>
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <% if current_user.admin? %>
+                <th></th>
+              <% end %>
+              <th><%= t("name") %></th>
+              <th><%= t("teacher") %></th>
+              <th><%= t("time") %></th>
+              <th><%= t("enrolled") %></th>
+              <th><%= t("status") %></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @managed_courses.each do |course| %>
+              <tr>
+                <% if current_user.admin? %>
+                  <td>
+                    <%= check_box_tag "course_ids[]", course.id, false, class: "form-check-input" %>
+                  </td>
+                <% end %>
+                <td><%= link_to course.name, course %><br><small class="text-muted"><%= course.course_code %></small></td>
+                <td><%= course.teacher&.name || t("tbd") %></td>
+                <td><%= course.course_time %></td>
+                <td><%= [course.student_num, course.limit_num || "∞"].join(" / ") %></td>
+                <td>
+                  <% if course.open? %>
+                    <span class="badge bg-success"><%= t("open") %></span>
+                  <% else %>
+                    <span class="badge bg-secondary"><%= t("closed") %></span>
+                  <% end %>
+                </td>
+                <td class="text-end">
+                  <div class="btn-group">
+                    <%= link_to t("roster"), roster_course_path(course), class: "btn btn-sm btn-outline-primary" %>
+                    <%= link_to(course.open? ? t("closed") : t("open"), toggle_open_course_path(course), data: { "turbo-method": :patch }, class: "btn btn-sm btn-outline-secondary") %>
+                    <%= link_to t("edit"), edit_course_path(course), class: "btn btn-sm btn-outline-info" %>
+                    <%= link_to t("delete"), course_path(course), data: { "turbo-method": :delete, confirm: t("are_you_sure") }, class: "btn btn-sm btn-outline-danger" %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+
+        <% if current_user.admin? %>
+          <div class="p-3 border-top d-flex align-items-center gap-2">
+            <%= select_tag :bulk_action, options_for_select([ [t("open_selected"), "open"], [t("close_selected"), "close"], [t("delete_selected"), "delete"] ]), class: "form-select form-select-sm", style: "max-width: 220px;" %>
+            <%= f.submit t("apply"), class: "btn btn-sm btn-primary" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+<% provide(:title, "Users") %>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="mb-0">Users</h1>
+  <%= link_to "New User", new_user_path, class: "btn btn-primary" %>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Number</th>
+            <th>Role</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td><%= link_to user.name, user_path(user) %></td>
+              <td><%= user.email %></td>
+              <td><%= user.num %></td>
+              <td>
+                <%= user.admin? ? "Admin" : (user.teacher? ? "Teacher" : "Student") %>
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <%= link_to "Edit", edit_user_path(user), class: "btn btn-sm btn-outline-primary" %>
+                  <%= link_to "Delete", user_path(user), data: { "turbo-method": :delete, confirm: "Are you sure?" }, class: "btn btn-sm btn-outline-danger" %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
