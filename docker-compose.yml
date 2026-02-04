@@ -21,13 +21,13 @@ services:
       RAILS_ENV: production
       RAILS_LOG_TO_STDOUT: "1"
       RAILS_SERVE_STATIC_FILES: "1"
-      RAILS_MASTER_KEY: "CHANGE_ME"
+      RAILS_MASTER_KEY: "5bbd8553ea8a926abe08c81c38c52949"
       DATABASE_URL: postgres://course_selection_system:course_selection_system@db:5432/course_selection_system_production
       CACHE_DATABASE_URL: postgres://course_selection_system:course_selection_system@db:5432/course_selection_system_production_cache
       QUEUE_DATABASE_URL: postgres://course_selection_system:course_selection_system@db:5432/course_selection_system_production_queue
       CABLE_DATABASE_URL: postgres://course_selection_system:course_selection_system@db:5432/course_selection_system_production_cable
     ports:
-      - "80:80"
+      - "3000:80"
     volumes:
       - rails_storage:/rails/storage
 
