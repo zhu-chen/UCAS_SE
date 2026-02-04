@@ -28,4 +28,167 @@
 #       enabled: "ON"
 
 en:
-  hello: "Hello world"
+  # Navigation and general
+  home: "Home"
+  courses: "Courses"
+  timetable: "Timetable"
+  credits: "Credits"
+  users: "Users"
+  account: "Account"
+  log_out: "Log out"
+  log_in: "Log in"
+  course_selection_system: "Course Selection System"
+  
+  # Course related
+  available_courses: "Available Courses"
+  selected_courses: "Selected Courses"
+  course_management: "Course Management"
+  course_info: "Course Info"
+  course_type: "Course Type"
+  credit: "Credit"
+  teaching_type: "Teaching Type"
+  exam_type: "Exam Type"
+  classroom: "Classroom"
+  teacher: "Teacher"
+  schedule_capacity: "Schedule & Capacity"
+  course_time: "Course Time"
+  course_week: "Course Week"
+  capacity: "Capacity"
+  enrolled: "Enrolled"
+  status: "Status"
+  open: "Open"
+  closed: "Closed"
+  full: "Full"
+  select: "Select"
+  drop: "Drop"
+  edit: "Edit"
+  delete: "Delete"
+  new_course: "New Course"
+  roster: "Roster"
+  apply: "Apply"
+  
+  # Student features
+  my_timetable: "My Timetable"
+  my_credits: "My Credits"
+  credit_summary: "Credit Summary"
+  public_elective: "Public Elective"
+  professional_degree: "Professional Degree"
+  total_credits: "Total Credits"
+  course_details: "Course Details"
+  course_name: "Course Name"
+  course_code: "Course Code"
+  
+  # User management
+  sign_up: "Sign up"
+  student_teacher_number: "Student/Teacher Number"
+  major: "Major"
+  department: "Department"
+  password: "Password"
+  password_confirmation: "Confirmation"
+  teacher_role: "Teacher role"
+  admin_role: "Admin role"
+  cancel: "Cancel"
+  name: "Name"
+  email: "Email"
+  role: "Role"
+  admin: "Admin"
+  teacher: "Teacher"
+  student: "Student"
+  
+  # Account settings
+  my_account: "My Account"
+  account_information: "Account Information"
+  change_password: "Change Password"
+  security: "Security"
+  new_password: "New Password"
+  confirm_password: "Confirm Password"
+  update_password: "Update Password"
+  minimum_6_characters: "Minimum 6 characters."
+  edit_profile: "Edit Profile"
+  delete_account: "Delete Account"
+  member_since: "Member Since"
+  
+  # Messages and alerts
+  no_courses_selected: "You haven't selected any courses yet."
+  browse_courses: "Browse courses"
+  to_get_started: "to get started."
+  you_have_selected: "You have selected"
+  courses_count: "courses"
+  no_courses_yet: "No courses selected yet."
+  no_matches: "No courses match your filters."
+  are_you_sure: "Are you sure?"
+  
+  # Buttons and actions
+  back: "Back"
+  back_to_courses: "Back to Course"
+  back_to_users: "Back to Users"
+  open_selected: "Open selected"
+  close_selected: "Close selected"
+  delete_selected: "Delete selected"
+  bulk_actions_available: "Bulk actions available"
+  submit: "Submit"
+  save: "Save"
+  create: "Create"
+  update: "Update"
+  search: "Search"
+  filter: "Filter"
+  
+  # Form labels
+  search_by_name: "Search by name"
+  filter_by_type: "Filter by type"
+  all: "All"
+  choose: "Choose"
+  leave_blank_keep_password: "Leave blank to keep the current password."
+  
+  # Course details
+  time: "Time"
+  week: "Week"
+  unlimited: "Unlimited"
+  tbd: "TBD"
+  period: "Period"
+  monday: "Monday"
+  tuesday: "Tuesday"
+  wednesday: "Wednesday"
+  thursday: "Thursday"
+  friday: "Friday"
+  saturday: "Saturday"
+  sunday: "Sunday"
+  
+  # Timetable
+  my_weekly_timetable: "My Weekly Timetable"
+  course_color_legend: "Course Color Legend"
+  
+  # Credits page
+  credits_text: "Credits"
+  all_courses: "All Courses"
+  my_courses: "My Courses"
+  other: "Other"
+  
+  # User pages
+  new_user: "New User"
+  number: "Number"
+  
+  # Login and auth
+  login_title: "Log in"
+  remember_me: "Remember me"
+  new_user_question: "New user?"
+  sign_up_now: "Sign up now"
+  
+  # Account pages
+  login_information: "Login Information"
+  account_secured: "Your account is secured with a password. We recommend using a strong password with a combination of letters, numbers, and symbols."
+  active_sessions: "Active Sessions"
+  currently_logged_in: "You are currently logged in."
+  log_out_all_sessions: "Log Out All Sessions"
+  account_deletion: "Account Deletion"
+  delete_account_warning: "Permanently delete your account and all associated data. This action cannot be undone."
+  action_cannot_be_undone: "This action cannot be undone."
+  
+  # Course management
+  bulk_action: "Bulk action"
+  
+  # Language switcher
+  language: "Language"
+  chinese: "中文"
+  english: "English"
+

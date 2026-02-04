@@ -1,19 +1,32 @@
 Rails.application.routes.draw do
-  root "sessions#new"
+  root "pages#home"
 
   get    "/login",   to: "sessions#new"
   post   "/login",   to: "sessions#create"
   delete "/logout",  to: "sessions#destroy"
 
+  # Language switching
+  post "/locales", to: "locales#create", as: "set_locale"
+
   resources :courses do
     member do
       post :select
       delete :drop
+      get :roster
+      patch :toggle_open
     end
+
+    collection do
+      patch :bulk_update
+      get "management", to: "courses#courses_management", as: "management"
+    end
+
+    resources :grades, only: [ :update ], module: :courses
   end
 
   get "/timetable", to: "timetables#show"
   get "/credits", to: "credits#show"
+  get "/account", to: "users#account"
 
   resources :users
 

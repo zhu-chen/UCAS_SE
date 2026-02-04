@@ -1,0 +1,3 @@
+CREATE DATABASE course_selection_system_production_cache;
+CREATE DATABASE course_selection_system_production_queue;
+CREATE DATABASE course_selection_system_production_cable;

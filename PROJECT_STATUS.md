@@ -1,7 +1,7 @@
 # Project Status & Roadmap
 
-**Last Updated:** 2025-12-24
-**Current State:** Core student features complete (selection, timetable, credits); ready for teacher/admin interfaces
+**Last Updated:** 2026-02-02
+**Current State:** UI统一完成 - 使用孔雀蓝#0B4C8E作为主色调，集成国科大LOGO。随机背景图片登录页面。
 
 ## ✅ Completed Work
 
@@ -35,11 +35,19 @@
 - **Registration**: `UsersController#new` and `#create` for signing up.
 - **Profile**: `UsersController#show` to display user details.
 - **Views**: Signup form and basic profile page; profile now lists the current user's selected courses.
+- **Admin Management**: Admin-only users list, edit, and delete; role assignment (admin/teacher) and safe password updates.
+- **Account Settings**: Dedicated account page with tabs for personal info, password change, and security settings (`/account`).
 
 ### 6. Course Management & Selection (Initial)
 - **Routes**: `resources :courses` with member actions `select` and `drop`.
-- **Controller**: `CoursesController` supports index filtering, CRUD (teacher/admin), student select/drop with capacity and time-conflict checks.
-- **Views**: Course index with selected/available tables, search/filter; course show; shared form partial; new/edit pages; nav link added.
+- **Controller**: `CoursesController` supports:
+  - **Students**: Course selection/dropping with capacity and time-conflict checks.
+  - **Teachers**: Management of own courses (roster, grading, open/close).
+  - **Admins**: Full course management with bulk operations.
+- **Views**: 
+  - Student interface: `/courses` (select/drop courses from open courses only).
+  - Teacher/Admin interface: `/courses/management` (course list, roster, grade entry, bulk actions).
+- **Role-based access**: Students cannot see management interface; Teachers/Admins cannot select courses.
 
 ### 7. Student Academic Features
 - **Timetable** (`/timetable`):
@@ -63,18 +71,35 @@
 - Added `is_logged_in?` helper in `test/test_helper.rb`.
 - **Known Issue**: `rails test` still blocked by Minitest 6/rails compatibility; planned fix is `bundle update minitest` (not yet run). Tests not re-run after latest feature work per instruction.
 
+### 10. UI/UX 统一与品牌化 (NEW)
+- **主色调**: 孔雀蓝 `#0B4C8E` 应用于整个系统
+  - CSS变量管理 (`:root { --primary-color: #0B4C8E }`)
+  - 所有按钮、链接、卡片头部都使用孔雀蓝
+- **学校品牌**: 国科大LOGO集成到导航栏
+  - Logo文件: `ucas-logo-white.png` (40px高度)
+  - 品牌文本: "课程选课系统"
+  - 右对齐导航菜单
+- **高亮元素**:
+  - 学分页面: 总学分卡片为孔雀蓝背景，白色文字
+  - 时间表: 课程块为孔雀蓝背景，白色文字
+  - 账户页面: 侧边栏活跃项和角色徽章为孔雀蓝
+- **登录页面**: 集成随机背景图片选择（d-1.jpg到d-6.jpg）
+- **视觉一致性**: 所有表单、卡片、导航元素统一使用孔雀蓝主题
+
+## ✅ Completed Work (包括UI统一)
+- All major features implemented as per sections 1-10 above.
+- Role-based access control fully functional.
+- Student academic features (timetable, credits) working correctly.
+- UI/UX unified with peacock blue theme and UCAS branding.
+
 ## 🚧 Current Focus & Next Steps
 
 ### Immediate Tasks (Priority High)
-1.  **Teacher Management Interface**
-    - View enrolled students for each course taught.
-    - Roster page with student details and optional grade entry.
-2.  **Admin User Management**
-    - CRUD interface for managing all users (students/teachers).
-    - Bulk operations and role assignment.
-3.  **Admin Course Management**
-    - Enhanced course management with batch actions.
-    - Course opening/closing controls.
+1.  **Admin User Management Enhancements**
+  - Bulk operations and filtering.
+2.  **Testing & Quality**
+  - Fix Minitest compatibility and run full test suite.
+  - Add integration tests for course selection, conflict detection, and credit calculations.
 
 ### Upcoming Features (Roadmap)
 1.  **Testing & Quality**
