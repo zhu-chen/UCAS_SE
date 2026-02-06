@@ -53,7 +53,7 @@ group :development, :test do
   # Omit these if you don't use RuboCop
   gem "rubocop-rails-omakase", require: false
 
-  gem "minitest", "~> 5.0"
+  gem "minitest", "~> 6.0"
 end
 
 group :development do
